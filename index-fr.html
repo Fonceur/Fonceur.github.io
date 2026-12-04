@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Romi</title>
-<meta name="description" content="Un jeu de Rami (Rummikub, Rummy Tile) pour Android : contre l'ordinateur à trois niveaux, à plusieurs sur un même appareil, ou en ligne et à proximité avec d'autres joueurs.">
+<meta name="description" content="Un jeu de Rami (Rummikub, Rummy Tile) pour iPhone, iPad et Android : contre l'ordinateur à trois niveaux, à plusieurs sur un même appareil, ou en ligne et à proximité avec d'autres joueurs.">
 <!-- Aperçus de liens (Slack, Messages, WhatsApp…) : les robots exigent des URL absolues. -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fonceur.github.io/index-fr.html">
-<meta property="og:title" content="Romi — jeu de Rami pour Android">
-<meta property="og:description" content="Un jeu de Rami (Rummikub, Rummy Tile) pour Android : contre l'ordinateur à trois niveaux, à plusieurs sur un même appareil, ou en ligne et à proximité avec d'autres joueurs.">
+<meta property="og:title" content="Romi — jeu de Rami pour iPhone, iPad et Android">
+<meta property="og:description" content="Un jeu de Rami (Rummikub, Rummy Tile) pour iPhone, iPad et Android : contre l'ordinateur à trois niveaux, à plusieurs sur un même appareil, ou en ligne et à proximité avec d'autres joueurs.">
 <meta property="og:image" content="https://fonceur.github.io/images/og.jpg">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
@@ -24,6 +24,20 @@
     var c = localStorage.getItem("lang");
     if (c === "en") location.replace("index.html");
   } catch (e) {}
+  // Plateforme : choix explicite (bascule) conserve dans localStorage, la meme cle que la page
+  // de Tromi ; sinon, appareil detecte (un iPad se presente comme un Mac, mais tactile).
+  // Ordinateur : les deux.
+  (function () {
+    var p = null;
+    try { p = localStorage.getItem("platform"); } catch (e) {}
+    if (p !== "ios" && p !== "android" && p !== "both") {
+      var ua = navigator.userAgent || "";
+      p = /Android/i.test(ua) ? "android"
+        : /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios"
+        : "both";
+    }
+    document.documentElement.setAttribute("data-platform", p);
+  })();
 </script>
 <style>
   :root { color-scheme: light dark; }
@@ -36,13 +50,30 @@
   .lang { font-size: .9rem; opacity: .8; margin-top: .25rem; }
   h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; border-bottom: 1px solid #8884; padding-bottom: .25rem; }
   p.lead { margin: 0 0 1rem; opacity: .9; }
-  figure { margin: 1.5rem 0 0; }
+  /* Without JavaScript, no switch: both platforms show. */
+  .switch { display: none; width: fit-content; margin: 1.5rem auto 0; padding: 3px; gap: 2px; border-radius: 999px; background: #8882; }
+  html[data-platform] .switch { display: flex; }
+  .switch button { font: inherit; font-size: .9rem; color: inherit; background: none; border: 0; border-radius: 999px; padding: .3rem 1rem; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px #0003; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .switch button[aria-pressed="true"] { background: #3a3a3a; } }
+  html[data-platform="ios"] .android, html[data-platform="android"] .ios,
+  html[data-platform="ios"] .set-label, html[data-platform="android"] .set-label { display: none; }
+  .set { margin-top: 1.5rem; }
+  .set-label { margin: 0 0 .5rem; font-size: .9rem; font-weight: 600; opacity: .7; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  figure { margin: 0; }
   figure img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 12px #0003; }
   figcaption { font-size: .85rem; opacity: .7; margin-top: .4rem; text-align: center; }
   ul { padding-left: 1.25rem; margin: 0; }
   li { margin: .25rem 0; }
+  .apps { list-style: none; padding: 0; margin: .75rem 0 0; }
+  .apps > li { margin: 0 0 1.25rem; }
+  .badges { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: .4rem 0 0; }
+  .badges a { display: block; line-height: 0; }
+  .badges img { height: 48px; width: auto; }
   .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .25rem .75rem; list-style: none; padding: 0; }
   footer { margin-top: 3rem; font-size: .85rem; opacity: .7; }
+  footer p { margin: 0 0 .5rem; }
 </style>
 </head>
 <body>
@@ -53,25 +84,64 @@
     <div class="lang"><a href="index.html" lang="en" onclick="try{localStorage.setItem('lang','en')}catch(e){}">English</a></div>
   </div>
 </header>
-<p class="lead">Un jeu de Rami (Rummikub, Rummy Tile) pour Android : contre l'ordinateur à trois niveaux, à plusieurs sur un même appareil, ou en ligne et à proximité avec d'autres joueurs.</p>
+<p class="lead">Un jeu de Rami (Rummikub, Rummy Tile) pour iPhone, iPad et Android : contre l'ordinateur à trois niveaux, à plusieurs sur un même appareil, ou en ligne et à proximité avec d'autres joueurs.</p>
 
-<figure>
-  <img src="images/romi-table.jpg" width="1400" height="876" alt="Table de jeu de Romi : suites et séries sur le plateau, le chevalet du joueur en dessous, avec le chronomètre, le pointage et les boutons d'action.">
-  <figcaption>Une partie en cours : le plateau en haut, votre chevalet en bas.</figcaption>
-</figure>
+<div class="switch" role="group" aria-label="Plateforme">
+  <button type="button" value="ios">iPhone</button>
+  <button type="button" value="android">Android</button>
+  <button type="button" value="both">Les deux</button>
+</div>
+
+<div class="set ios">
+  <p class="set-label">iPhone</p>
+  <div class="shots">
+    <figure>
+      <img src="images/ios-fr-01_board.jpg" width="480" height="1043" alt="Une partie sur iPhone : suites et séries sur le plateau vert, le chevalet du joueur en dessous, et le chronomètre, les pointages et les boutons d'action à droite.">
+      <figcaption>Une partie en cours</figcaption>
+    </figure>
+    <figure>
+      <img src="images/ios-fr-06_passplay.jpg" width="480" height="1043" alt="Une partie à plusieurs sur un même iPhone : le plateau, avec en bas un bandeau qui demande de passer l'appareil au joueur suivant et un bouton Prêt.">
+      <figcaption>À plusieurs sur un appareil</figcaption>
+    </figure>
+    <figure>
+      <img src="images/ios-fr-07_multiplayer.jpg" width="480" height="1043" alt="L'écran Multijoueur : créer ou rejoindre une partie en ligne avec des joueurs du monde entier, ou une partie locale avec des joueurs de la même pièce par Wi-Fi.">
+      <figcaption>En ligne et à proximité</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="set android">
+  <p class="set-label">Android</p>
+  <figure>
+    <img src="images/romi-table.jpg" width="1400" height="876" alt="Table de jeu de Romi : suites et séries sur le plateau, le chevalet du joueur en dessous, avec le chronomètre, le pointage et les boutons d'action.">
+    <figcaption>Une partie en cours : le plateau en haut, votre chevalet en bas.</figcaption>
+  </figure>
+</div>
 
 <h2>Obtenir l'application</h2>
-<ul>
-  <li>Google Play :
-    <a href="https://play.google.com/store/apps/details?id=ca.romi.lite">Romi Lite</a> ·
-    <a href="https://play.google.com/store/apps/details?id=ca.romi.express">Romi Express</a> ·
-    <a href="https://play.google.com/store/apps/details?id=ca.romi.maxi">Romi Maxi</a> ·
-    <a href="https://play.google.com/store/apps/details?id=ca.romi">Romi</a> (sans publicité)</li>
-  <li>Amazon Appstore :
-    <a href="https://www.amazon.com/gp/mas/dl/android?p=ca.romi.lite">Romi Lite</a> ·
-    <a href="https://www.amazon.com/gp/mas/dl/android?p=ca.romi">Romi</a> (sans publicité)</li>
-  <li>Versions Mac, iOS et Windows : <a href="https://romi.ca">romi.ca</a></li>
+<ul class="apps">
+  <li><b>Romi Express</b> : des parties rapides, avec moins de cartes et une ouverture plus facile. Gratuit, avec publicité.
+    <div class="badges">
+      <a class="ios" href="https://apps.apple.com/ca/app/id6819051692?l=fr-CA"><img src="images/badge-app-store-fr.svg" width="152" height="48" alt="Télécharger Romi Express dans l'App Store"></a>
+      <a class="android" href="https://play.google.com/store/apps/details?id=ca.romi.express&amp;hl=fr"><img src="images/badge-google-play-fr.png" width="162" height="48" alt="Romi Express : disponible sur Google Play"></a>
+    </div></li>
+  <li><b>Romi Maxi</b> : de 2 à 8 joueurs. Dès cinq joueurs, le paquet grandit avec une cinquième et une sixième couleur ou un troisième exemplaire de chaque carte. Gratuit, avec publicité.
+    <div class="badges">
+      <a class="ios" href="https://apps.apple.com/ca/app/id6819053075?l=fr-CA"><img src="images/badge-app-store-fr.svg" width="152" height="48" alt="Télécharger Romi Maxi dans l'App Store"></a>
+      <a class="android" href="https://play.google.com/store/apps/details?id=ca.romi.maxi&amp;hl=fr"><img src="images/badge-google-play-fr.png" width="162" height="48" alt="Romi Maxi : disponible sur Google Play"></a>
+    </div></li>
+  <li class="android"><b>Romi Lite</b> : le jeu complet. Gratuit, avec publicité.
+    <div class="badges">
+      <a href="https://play.google.com/store/apps/details?id=ca.romi.lite&amp;hl=fr"><img src="images/badge-google-play-fr.png" width="162" height="48" alt="Romi Lite : disponible sur Google Play"></a>
+      <a href="https://www.amazon.com/gp/mas/dl/android?p=ca.romi.lite">Amazon Appstore</a>
+    </div></li>
+  <li class="android"><b>Romi</b> : le jeu complet, sans publicité.
+    <div class="badges">
+      <a href="https://play.google.com/store/apps/details?id=ca.romi&amp;hl=fr"><img src="images/badge-google-play-fr.png" width="162" height="48" alt="Romi : disponible sur Google Play"></a>
+      <a href="https://www.amazon.com/gp/mas/dl/android?p=ca.romi">Amazon Appstore</a>
+    </div></li>
 </ul>
+<p>Romi et Romi Lite pour iPhone et iPad, et Romi pour Mac et Windows : <a href="https://romi.ca">romi.ca</a></p>
 
 <h2>Règles du jeu</h2>
 <ul class="langs">
@@ -96,14 +166,34 @@
 </ul>
 
 <h2>Nouveautés</h2>
-<p><a href="changelog-fr.html">Notes de version</a> de chaque mise à jour</p>
+<ul>
+  <li class="ios"><a href="changelog-ios-fr.html">Notes de version iPhone et iPad</a> de chaque mise à jour</li>
+  <li class="android"><a href="changelog-fr.html">Notes de version Android</a> de chaque mise à jour</li>
+</ul>
 
 <h2>Confidentialité</h2>
 <p><a href="romi-privacy-fr.html">Politique de confidentialité</a></p>
 
 <h2>Soutien</h2>
-<p>Une question ou un problème? Utilisez le lien de contact de la fiche de l'application sur la boutique.</p>
+<p>Une question ou un problème? Écrivez à <a href="mailto:patrick.roy07+Romi@gmail.com">patrick.roy07+Romi@gmail.com</a>.</p>
 
-<footer>© Patrick Roy · Du même développeur : <a href="tromi/index-fr.html">Tromi</a>, les prix d'essence en temps réel et les bornes de recharge au Québec</footer>
+<footer>
+  <p>© Patrick Roy · Du même développeur : <a href="tromi/index-fr.html">Tromi</a>, les prix d'essence en temps réel et les bornes de recharge au Québec</p>
+  <p>Apple, le logo Apple, iPhone et iPad sont des marques d'Apple Inc., déposées aux États-Unis et dans d'autres pays. App Store est une marque de service d'Apple Inc. Google Play et le logo Google Play sont des marques de Google LLC.</p>
+</footer>
+<script>
+  (function () {
+    var root = document.documentElement, buttons = document.querySelectorAll(".switch button");
+    function show(p) {
+      root.setAttribute("data-platform", p);
+      for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", String(buttons[i].value === p));
+    }
+    for (var i = 0; i < buttons.length; i++) buttons[i].addEventListener("click", function () {
+      show(this.value);
+      try { localStorage.setItem("platform", this.value); } catch (e) {}
+    });
+    show(root.getAttribute("data-platform"));
+  })();
+</script>
 </body>
 </html>
