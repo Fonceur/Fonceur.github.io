@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Romi · Tables en attente de joueurs</title>
+<meta name="description" content="Les tables de Romi en ligne qui attendent des joueurs en ce moment : qui héberge, combien de sièges sont pris et quelles règles s'y jouent.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fonceur.github.io/tables-fr.html">
+<meta property="og:title" content="Romi · Tables en attente de joueurs">
+<meta property="og:description" content="Les tables de Romi en ligne qui attendent des joueurs en ce moment : qui héberge, combien de sièges sont pris et quelles règles s'y jouent.">
+<meta property="og:image" content="https://fonceur.github.io/images/og.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="L'icône de Romi, un chevalet au-dessus de trois tuiles 5, sur le nom Romi.">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:locale:alternate" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/romi-icone.png">
+<script>
+  // Choix explicite (bouton) conserve dans localStorage ; sinon, langue du navigateur.
+  try {
+    var c = localStorage.getItem("lang");
+    if (c === "en") location.replace("tables.html");
+  } catch (e) {}
+</script>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 2rem 1rem 3rem; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: #faf8f4; color: #222; max-width: 40rem; margin-inline: auto; }
+  @media (prefers-color-scheme: dark) { body { background: #1b1b1b; color: #e6e6e6; } a { color: #8ab4f8; } }
+  header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  header img { width: 72px; height: 72px; border-radius: 16px; flex: none; }
+  h1 { font-size: 1.6rem; margin: 0; line-height: 1.15; }
+  .lang { font-size: .9rem; opacity: .8; margin-top: .25rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; border-bottom: 1px solid #8884; padding-bottom: .25rem; }
+  p.lead { margin: 0 0 1rem; opacity: .9; }
+  .barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+  .barre p { margin: 0; font-weight: 600; flex: 1 1 14rem; }
+  .barre button { font: inherit; font-size: .9rem; color: inherit; background: #8882; border: 0; border-radius: 999px; padding: .45rem 1.1rem; cursor: pointer; }
+  .barre button:disabled { opacity: .5; cursor: default; }
+  #heure, #avis { font-size: .85rem; margin: .25rem 0 0; }
+  #heure { opacity: .7; }
+  #heure:empty, #avis:empty { display: none; }
+  #tables, .puces { list-style: none; padding: 0; margin: 0; }
+  .table { border: 1px solid #8884; border-radius: 12px; padding: .75rem 1rem; margin: .75rem 0; }
+  .tete { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .tete b { min-width: 0; overflow-wrap: anywhere; }
+  .sieges { flex: none; font-variant-numeric: tabular-nums; }
+  .detail { font-size: .9rem; opacity: .8; }
+  .puces { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
+  .puces li { font-size: .8rem; background: #8882; border-radius: 999px; padding: .1rem .6rem; }
+  .puces .nip { background: #c62828; color: #fff; }
+  footer { margin-top: 3rem; font-size: .85rem; opacity: .7; }
+</style>
+</head>
+<body>
+<header>
+  <img src="images/romi-icone.png" alt="">
+  <div>
+    <h1>Tables en attente de joueurs</h1>
+    <div class="lang"><a href="index-fr.html">Romi</a> · <a href="tables.html" lang="en" onclick="try{localStorage.setItem('lang','en')}catch(e){}">English</a></div>
+  </div>
+</header>
+<p class="lead">Les parties de Romi en ligne que quelqu'un a ouvertes et qui attendent encore des joueurs. La liste se met à jour chaque minute.</p>
+<div class="barre">
+  <p id="etat" role="status"></p>
+  <button type="button" id="actualiser" hidden>Actualiser</button>
+</div>
+<p id="heure"></p>
+<p id="avis" role="status"></p>
+<noscript><p>Cette liste a besoin de JavaScript.</p></noscript>
+<ul id="tables"></ul>
+
+<h2>Se joindre à une table</h2>
+<p>Ouvrez l'application que la table indique, puis choisissez <b>Multijoueur</b> et <b>Rejoindre une partie en ligne</b>. On ne peut pas s'y joindre depuis cette page. Une table quitte la liste quand sa partie commence.</p>
+<p>Vous n'avez pas l'application? <a href="index-fr.html#apps">Obtenir Romi</a>. Sur iPhone et iPad, ces tables se trouvent dans Romi Express et Romi Maxi.</p>
+
+<footer>
+  <p>© Patrick Roy · <a href="romi-privacy-fr.html">Politique de confidentialité</a></p>
+</footer>
+<script src="js/tables.js"></script>
+</body>
+</html>
