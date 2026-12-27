@@ -35,15 +35,24 @@ test("reglement, et extended quand il est absent", () => {
   assert.deepEqual(T.puces(table({ reglement: 9, frimes: 9, niveau: 9 }), T.TEXTES.en), ["Opening: 30"]);
 });
 
-test("les autres puces, l'ouverture sans minimum et Rummy 45", () => {
+test("les autres puces, et l'ouverture sans minimum", () => {
   const t = table({ pointsOuverture: 1, frimesGelees: true, attenteOuverture: true, identiquesUneCouleur: true, suitesMulticolores: true, limite: 1, penalite: true }, "lobbies-maxi-v3");
   assert.deepEqual(T.puces(t, T.TEXTES.en), ["Beginner", "Opening: No minimum", "Frozen jokers (players)", "Wait a turn after opening",
     "Same-suit groups (3rd deck)", "Mixed-suit runs (5–8 players)", "Time limit: 1 min", "Time limit penalty"]);
   assert.ok(T.puces(table({ suitesMulticolores: true }, "lobbies-express-v3"), T.TEXTES.en).includes("Mixed-suit runs"));
   assert.ok(!T.puces(table({ penalite: true }), T.TEXTES.en).includes("Time limit penalty"));
-  assert.ok(T.puces(table({ variante: 2, jeuDefausse: 0 }), T.TEXTES.en).includes("Rummy 45"));
-  assert.ok(T.puces(table({ variante: 2, jeuDefausse: 7 }), T.TEXTES.en).includes("Discard"));
 });
+
+// L'ordre est celui de JeuDeDefausse (romi-as, enumerations/Autres.kt).
+test("les cinq jeux a defausse par leur index, dans les deux langues ; un index inconnu dit Discard", () => {
+  for (const [l, inconnu] of [["en", "Discard"], ["fr", "Défausse"]])
+    ["Rummy 45", "American", "Okey", "101 Okey", "International", inconnu].forEach((nom, i) =>
+      assert.equal(T.puces(table({ variante: 2, jeuDefausse: i }), T.TEXTES[l])[1], nom));
+  assert.deepEqual(T.puces(table({ jeuDefausse: 2 }), T.TEXTES.en), ["Beginner", "Opening: 30"]);
+});
+
+test("l'Okey, sans ouverture, n'a pas de puce d'ouverture", () =>
+  assert.deepEqual(T.puces(table({ variante: 2, jeuDefausse: 2, pointsOuverture: 0 }), T.TEXTES.en), ["Beginner", "Okey"]));
 
 test("chacune des neuf listes nomme son app, et les v3 demandent une version recente", () => {
   assert.equal(T.LISTES.length, 9);

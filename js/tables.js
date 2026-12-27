@@ -20,7 +20,7 @@
       niveaux: ["Beginner", "Intermediate", "Expert"],
       reglements: { 1: "12–13–1", 2: "Sabra" },
       frimes: { 1: "Jokers: None", 2: "Jokers: For all", 3: "Special jokers (Twist)" },
-      jeux: ["Rummy 45"], defausse: "Discard",
+      jeux: ["Rummy 45", "American", "Okey", "101 Okey", "International"], defausse: "Discard",
       ouverture: "Opening: ", sansMinimum: "No minimum",
       frimesGelees: "Frozen jokers (players)", attente: "Wait a turn after opening",
       identiques: "Same-suit groups", troisiemePaquet: " (3rd deck)",
@@ -42,7 +42,7 @@
       niveaux: ["Débutant", "Intermédiaire", "Expert"],
       reglements: { 1: "12–13–1", 2: "Sabra" },
       frimes: { 1: "Frimes : Aucune", 2: "Frimes : Pour tous", 3: "Frimes spéciales (Twist)" },
-      jeux: ["Rummy 45"], defausse: "Défausse",
+      jeux: ["Rummy 45", "American", "Okey", "101 Okey", "International"], defausse: "Défausse",
       ouverture: "Ouverture : ", sansMinimum: "Aucun minimum",
       frimesGelees: "Frimes gelées (joueurs)", attente: "Attendre un tour après l'ouverture",
       identiques: "Groupes d'une couleur", troisiemePaquet: " (3e paquet)",
@@ -110,7 +110,8 @@
     var express = t.liste.indexOf("lobbies-express") === 0, p = [];
     p.push(textes.niveaux[t.niveau]);
     if (t.variante === 2) p.push(textes.jeux[t.jeuDefausse] || textes.defausse);
-    p.push(textes.ouverture + (t.ouverture === 1 ? textes.sansMinimum : t.ouverture));
+    // 0 : le jeu n'a pas d'ouverture (Okey, ou rien ne se pose).
+    if (t.ouverture !== 0) p.push(textes.ouverture + (t.ouverture === 1 ? textes.sansMinimum : t.ouverture));
     p.push(textes.reglements[t.reglement]);
     p.push(textes.frimes[t.frimes]);
     if (t.frimesGelees) p.push(textes.frimesGelees);
