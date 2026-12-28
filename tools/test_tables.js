@@ -44,9 +44,9 @@ test("les autres puces, et l'ouverture sans minimum", () => {
 });
 
 // L'ordre est celui de JeuDeDefausse (romi-as, enumerations/Autres.kt).
-test("les cinq jeux a defausse par leur index, dans les deux langues ; un index inconnu dit Discard", () => {
+test("les six jeux a defausse par leur index, dans les deux langues ; un index inconnu dit Discard", () => {
   for (const [l, inconnu] of [["en", "Discard"], ["fr", "Défausse"]])
-    ["Rummy 45", "American", "Okey", "101 Okey", "International", inconnu].forEach((nom, i) =>
+    ["Rummy 45", "American", "Okey", "101 Okey", "International", "Rummy 500", inconnu].forEach((nom, i) =>
       assert.equal(T.puces(table({ variante: 2, jeuDefausse: i }), T.TEXTES[l])[1], nom));
   assert.deepEqual(T.puces(table({ jeuDefausse: 2 }), T.TEXTES.en), ["Beginner", "Opening: 30"]);
 });
