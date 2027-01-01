@@ -43,6 +43,14 @@ test("les autres puces, et l'ouverture sans minimum", () => {
   assert.ok(!T.puces(table({ penalite: true }), T.TEXTES.en).includes("Time limit penalty"));
 });
 
+test("la tuile libre non signalee : une puce apres l'attente, seulement quand l'hote l'a choisie", () => {
+  const t = table({ variante: 2, jeuDefausse: 2, pointsOuverture: 0, attenteOuverture: true, tuileLibreDiscrete: true, identiquesUneCouleur: true });
+  assert.deepEqual(T.puces(t, T.TEXTES.en), ["Beginner", "Okey", "Wait a turn after opening", "Wild tile not highlighted", "Same-suit groups (3rd deck)"]);
+  assert.ok(T.puces(t, T.TEXTES.fr).includes("Tuile libre non signalée"));
+  for (const absent of [{}, { tuileLibreDiscrete: false }, { tuileLibreDiscrete: 1 }])
+    assert.ok(!T.puces(table(absent), T.TEXTES.en).includes("Wild tile not highlighted"));
+});
+
 // L'ordre est celui de JeuDeDefausse (romi-as, enumerations/Autres.kt).
 test("les six jeux a defausse par leur index, dans les deux langues ; un index inconnu dit Discard", () => {
   for (const [l, inconnu] of [["en", "Discard"], ["fr", "Défausse"]])

@@ -22,7 +22,7 @@
       frimes: { 1: "Jokers: None", 2: "Jokers: For all", 3: "Special jokers (Twist)" },
       jeux: ["Rummy 45", "American", "Okey", "101 Okey", "International", "Rummy 500"], defausse: "Discard",
       ouverture: "Opening: ", sansMinimum: "No minimum",
-      frimesGelees: "Frozen jokers (players)", attente: "Wait a turn after opening",
+      frimesGelees: "Frozen jokers (players)", attente: "Wait a turn after opening", tuileLibreDiscrete: "Wild tile not highlighted",
       identiques: "Same-suit groups", troisiemePaquet: " (3rd deck)",
       multicolores: "Mixed-suit runs", cinqAHuit: " (5–8 players)",
       minutes: function (n) { return "Time limit: " + n + " min"; }, penalite: "Time limit penalty",
@@ -44,7 +44,7 @@
       frimes: { 1: "Frimes : Aucune", 2: "Frimes : Pour tous", 3: "Frimes spéciales (Twist)" },
       jeux: ["Rummy 45", "American", "Okey", "101 Okey", "International", "Rummy 500"], defausse: "Défausse",
       ouverture: "Ouverture : ", sansMinimum: "Aucun minimum",
-      frimesGelees: "Frimes gelées (joueurs)", attente: "Attendre un tour après l'ouverture",
+      frimesGelees: "Frimes gelées (joueurs)", attente: "Attendre un tour après l'ouverture", tuileLibreDiscrete: "Tuile libre non signalée",
       identiques: "Groupes d'une couleur", troisiemePaquet: " (3e paquet)",
       multicolores: "Suites multicolores", cinqAHuit: " (5–8 joueurs)",
       minutes: function (n) { return "Limite de temps : " + n + " min"; }, penalite: "Pénalité après la limite",
@@ -77,7 +77,8 @@
       frimes: entier(a.frimes, 0), limite: entier(a.limite, 0),
       variante: entier(a.variante, 0), jeuDefausse: entier(a.jeuDefausse, 0),
       penalite: a.penalite === true, nip: a.hasPin === true, frimesGelees: a.frimesGelees === true,
-      attente: a.attenteOuverture === true, identiques: a.identiquesUneCouleur === true,
+      attente: a.attenteOuverture === true, tuileLibreDiscrete: a.tuileLibreDiscrete === true,
+      identiques: a.identiquesUneCouleur === true,
       multicolores: a.suitesMulticolores === true
     };
   }
@@ -116,6 +117,8 @@
     p.push(textes.frimes[t.frimes]);
     if (t.frimesGelees) p.push(textes.frimesGelees);
     if (t.attente) p.push(textes.attente);
+    // L'ecart au defaut seulement : l'hote joue sans la dorure de la tuile libre dans la main (Okey, 101 Okey).
+    if (t.tuileLibreDiscrete) p.push(textes.tuileLibreDiscrete);
     if (t.identiques) p.push(textes.identiques + (express ? "" : textes.troisiemePaquet));
     if (t.multicolores) p.push(textes.multicolores + (express ? "" : textes.cinqAHuit));
     if (t.limite > 0) {
